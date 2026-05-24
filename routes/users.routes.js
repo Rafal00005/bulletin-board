@@ -1,12 +1,19 @@
-// Import express framework
 const express = require('express');
-// Create router
 const router = express.Router();
-// Import Users controller
 const UsersController = require('../controllers/users.controller');
+const multer = require('multer');
 
-// Routes
-router.post('/users/register', UsersController.register);
+const storage = multer.diskStorage({
+	destination: (req, file, cb) => cb(null, 'uploads/'),
+	filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname),
+});
+const upload = multer({ storage });
+
+router.post(
+	'/users/register',
+	upload.single('avatar'),
+	UsersController.register,
+);
 router.post('/users/login', UsersController.login);
 router.post('/users/logout', UsersController.logout);
 router.get('/users/me', UsersController.getMe);
